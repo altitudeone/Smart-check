@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Workflow Checklist — WaktuLuangProject</title>
+  <style>
+    :root, [data-theme="midnight"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-soft: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-text: #082f49;
+      --border: #334155;
+      --danger: #f87171;
+      --success: #4ade80;
+    }
+
+    [data-theme="daylight"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-text: #ffffff;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+
+    [data-theme="emerald"] {
+      --bg: #06211a;
+      --card: #0d3329;
+      --card-soft: #092920;
+      --text: #ecfdf5;
+      --muted: #86efac;
+      --accent: #10b981;
+      --accent-text: #022c22;
+      --border: #1b4d3e;
+      --danger: #fda4af;
+      --success: #34d399;
+    }
+
+    [data-theme="amber"] {
+      --bg: #1c1917;
+      --card: #292524;
+      --card-soft: #211e1d;
+      --text: #fafaf9;
+      --muted: #a8a29e;
+      --accent: #f59e0b;
+      --accent-text: #1c1917;
+      --border: #44403c;
+      --danger: #f87171;
+      --success: #4ade80;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container { max-width: 600px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+    .watermark {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .theme-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      padding-top: 4px;
+    }
+    .theme-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      padding: 0;
+    }
+    .theme-dot.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .progress-wrap { margin-bottom: 10px; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-row { display: flex; gap: 8px; }
+
+    input[type="text"], textarea, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 11px;
+      font-size: 0.92rem;
+      width: 100%;
+    }
+    textarea { resize: vertical; min-height: 54px; font-size: 0.86rem; }
+
+    button {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .btn-ghost {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-icon {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+    .btn-icon:hover { color: var(--text); }
+    .btn-danger { color: var(--danger); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .item:last-child { border-bottom: none; }
+
+    .item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-body { flex: 1; min-width: 0; }
+    .item-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .step-num {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .item-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .item.done .item-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-note {
+      margin-top: 4px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      background: var(--card-soft);
+      padding: 6px 8px;
+      border-radius: 6px;
+      border-left: 3px solid var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .tag-workflow { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); }
+    .tag-hari-ini { background: rgba(74, 222, 128, 0.15); color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
+    .tag-penting { background: rgba(248, 113, 113, 0.15); color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
+    .tag-follow-up { background: rgba(251, 191, 36, 0.15); color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
+    .tag-brief { background: rgba(192, 132, 252, 0.15); color: #c084fc; border-color: rgba(192, 132, 252, 0.35); }
+
+    .item-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .action-row { display: flex; gap: 4px; }
+
+    .empty { text-align: center; color: var(--muted); padding: 22px 8px; font-size: 0.88rem; }
+    .toast { font-size: 0.8rem; color: var(--success); margin-top: 6px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Smart Workflow Checklist</h1>
+        <div class="sub">Day-1 Notes & Task Flow</div>
+        <span class="watermark">WaktuLuangProject</span>
+      </div>
+      <div class="theme-dots" title="Pilih Tema Warna">
+        <button class="theme-dot active" data-set-theme="midnight" style="background:#0f172a;" title="Midnight"></button>
+        <button class="theme-dot" data-set-theme="daylight" style="background:#f8fafc;" title="Daylight"></button>
+        <button class="theme-dot" data-set-theme="emerald" style="background:#10b981;" title="Emerald"></button>
+        <button class="theme-dot" data-set-theme="amber" style="background:#f59e0b;" title="Amber"></button>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progressText">0 dari 0 selesai</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <form id="taskForm" class="form-group">
+        <input id="taskInput" type="text" placeholder="Judul langkah / tugas (misal: Rekap request barang)..." required />
+        <textarea id="noteInput" placeholder="Detail tambahan (opsional): PIC, lokasi file, syarat ACC, dll..."></textarea>
+        <div class="form-row">
+          <select id="tagSelect">
+            <option value="Workflow">Workflow</option>
+            <option value="Catatan Brief">Catatan Brief</option>
+            <option value="Hari Ini">Hari Ini</option>
+            <option value="Follow Up">Follow Up</option>
+            <option value="Penting">Penting</option>
+          </select>
+          <select id="insertPos">
+            <option value="bottom">Taruh di Bawah (Urut)</option>
+            <option value="top">Taruh di Atas</option>
+          </select>
+          <button type="submit" id="submitBtn">Tambah</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="form-row" style="margin-bottom: 8px;">
+        <input id="searchInput" type="text" placeholder="Cari langkah, PIC, atau kata kunci..." />
+      </div>
+      <div class="toolbar">
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">Semua</button>
+          <button class="filter-btn" data-filter="active">Belum</button>
+          <button class="filter-btn" data-filter="done">Selesai</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="clearDoneBtn" class="btn-ghost" type="button">Hapus Selesai</button>
+          <button id="copyBtn" class="btn-ghost" type="button">Copy Rekap</button>
+        </div>
+      </div>
+      <div id="toast" class="toast"></div>
+    </div>
+
+    <div class="card">
+      <div id="taskList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "wlp_smart_workflow_v2";
+    const THEME_KEY = "wlp_smart_workflow_theme";
+
+    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let currentFilter = "all";
+    let editingId = null;
+
+    const taskForm = document.getElementById("taskForm");
+    const taskInput = document.getElementById("taskInput");
+    const noteInput = document.getElementById("noteInput");
+    const tagSelect = document.getElementById("tagSelect");
+    const insertPos = document.getElementById("insertPos");
+    const submitBtn = document.getElementById("submitBtn");
+    const searchInput = document.getElementById("searchInput");
+    const taskList = document.getElementById("taskList");
+    const copyBtn = document.getElementById("copyBtn");
+    const clearDoneBtn = document.getElementById("clearDoneBtn");
+    const toast = document.getElementById("toast");
+    const progressText = document.getElementById("progressText");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressFill = document.getElementById("progressFill");
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
+      document.querySelectorAll(".theme-dot").forEach(dot => {
+        dot.classList.toggle("active", dot.dataset.setTheme === theme);
+      });
+    }
+
+    const savedTheme = localStorage.getItem(THEME_KEY) || "midnight";
+    applyTheme(savedTheme);
+
+    document.querySelectorAll(".theme-dot").forEach(dot => {
+      dot.addEventListener("click", () => applyTheme(dot.dataset.setTheme));
+    });
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      setTimeout(() => { toast.textContent = ""; }, 2200);
+    }
+
+    function getTagClass(tag) {
+      const map = {
+        "Workflow": "tag-workflow",
+        "Hari Ini": "tag-hari-ini",
+        "Penting": "tag-penting",
+        "Follow Up": "tag-follow-up",
+        "Catatan Brief": "tag-brief"
+      };
+      return map[tag] || "tag-workflow";
+    }
+
+    function escapeHtml(str) {
+      return (str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function updateProgress() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      progressText.textContent = `${done} dari ${total} selesai`;
+      progressPercent.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+    }
+
+    function renderTasks() {
+      updateProgress();
+      const q = searchInput.value.trim().toLowerCase();
+
+      const filtered = tasks
+        .map((t, index) => ({ ...t, origIndex: index }))
+        .filter(t => {
+          const matchFilter =
+            currentFilter === "all" ||
+            (currentFilter === "active" && !t.done) ||
+            (currentFilter === "done" && t.done);
+          const matchQuery =
+            !q ||
+            t.title.toLowerCase().includes(q) ||
+            (t.note && t.note.toLowerCase().includes(q)) ||
+            t.tag.toLowerCase().includes(q);
+          return matchFilter && matchQuery;
+        });
+
+      if (filtered.length === 0) {
+        taskList.innerHTML = `<div class="empty">Belum ada langkah atau catatan yang ditampilkan.</div>`;
+        return;
+      }
+
+      taskList.innerHTML = filtered.map(t => `
+        <div class="item ${t.done ? "done" : ""}">
+          <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask('${t.id}')" />
+          <div class="item-body">
+            <div class="item-header">
+              <span class="step-num">#${t.origIndex + 1}</span>
+              <span class="item-title">${escapeHtml(t.title)}</span>
+            </div>
+            ${t.note ? `<div class="item-note">${escapeHtml(t.note)}</div>` : ""}
+            <span class="tag ${getTagClass(t.tag)}">${escapeHtml(t.tag)}</span>
+          </div>
+          <div class="item-actions">
+            <div class="action-row">
+              <button class="btn-icon" type="button" onclick="moveTask(${t.origIndex}, -1)" title="Naik">↑</button>
+              <button class="btn-icon" type="button" onclick="moveTask(${t.origIndex}, 1)" title="Turun">↓</button>
+            </div>
+            <div class="action-row">
+              <button class="btn-icon" type="button" onclick="editTask('${t.id}')" title="Edit">✎</button>
+              <button class="btn-icon btn-danger" type="button" onclick="deleteTask('${t.id}')" title="Hapus">✕</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.toggleTask = function(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      saveTasks();
+      renderTasks();
+    };
+
+    window.moveTask = function(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= tasks.length) return;
+      const temp = tasks[index];
+      tasks[index] = tasks[target];
+      tasks[target] = temp;
+      saveTasks();
+      renderTasks();
+    };
+
+    window.editTask = function(id) {
+      const item = tasks.find(t => t.id === id);
+      if (!item) return;
+      editingId = id;
+      taskInput.value = item.title;
+      noteInput.value = item.note || "";
+      tagSelect.value = item.tag;
+      submitBtn.textContent = "Simpan";
+      taskInput.focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deleteTask = function(id) {
+      if (editingId === id) {
+        editingId = null;
+        submitBtn.textContent = "Tambah";
+        taskForm.reset();
+      }
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      renderTasks();
+    };
+
+    taskForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const title = taskInput.value.trim();
+      const note = noteInput.value.trim();
+      const tag = tagSelect.value;
+      if (!title) return;
+
+      if (editingId) {
+        tasks = tasks.map(t => t.id === editingId ? { ...t, title, note, tag } : t);
+        editingId = null;
+        submitBtn.textContent = "Tambah";
+        showToast("Catatan berhasil diperbarui.");
+      } else {
+        const newItem = {
+          id: Date.now().toString(),
+          title,
+          note,
+          tag,
+          done: false
+        };
+        if (insertPos.value === "bottom") {
+          tasks.push(newItem);
+        } else {
+          tasks.unshift(newItem);
+        }
+      }
+
+      saveTasks();
+      taskInput.value = "";
+      noteInput.value = "";
+      renderTasks();
+    });
+
+    searchInput.addEventListener("input", renderTasks);
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderTasks();
+      });
+    });
+
+    clearDoneBtn.addEventListener("click", () => {
+      const doneCount = tasks.filter(t => t.done).length;
+      if (doneCount === 0) {
+        showToast("Tidak ada item selesai untuk dihapus.");
+        return;
+      }
+      tasks = tasks.filter(t => !t.done);
+      saveTasks();
+      renderTasks();
+      showToast(`${doneCount} item selesai dibersihkan.`);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (tasks.length === 0) {
+        showToast("Belum ada catatan untuk di-copy.");
+        return;
+      }
+      const formatItem = (t, i) => {
+        const status = t.done ? "[x]" : "[ ]";
+        const noteLine = t.note ? `\n   Catatan: ${t.note}` : "";
+        return `${i + 1}. ${status} (${t.tag}) ${t.title}${noteLine}`;
+      };
+
+      const summary = [
+        "=== REKAP WORKFLOW (WaktuLuangProject) ===",
+        ...tasks.map(formatItem)
+      ].join("\n");
+
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast("Rekap workflow berhasil di-copy!");
+      } catch {
+        showToast("Gagal copy otomatis, coba izinkan clipboard.");
+      }
+    });
+
+    renderTasks();
+  </script>
+</body>
+    </html>
